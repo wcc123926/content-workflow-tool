@@ -275,7 +275,7 @@ class ContentManager {
         
         nextStatuses.forEach(status => {
             const btnClass = this.getStatusButtonClass(status);
-            html += `<button class="btn btn-status ${btnClass}" data-status="${status}">${status}</button>`;
+            html += `<button class="btn btn-status ${btnClass}" data-status="${status}">移至${status}</button>`;
         });
         
         return html;
@@ -460,34 +460,94 @@ class ContentManager {
             return;
         }
         
+        let content;
+        let isNewContent = false;
+        
         if (this.currentEditingId) {
-            this.updateContent(this.currentEditingId, formData);
+            content = this.updateContent(this.currentEditingId, formData);
         } else {
-            this.createContent(formData);
+            content = this.createContent(formData);
+            isNewContent = true;
         }
         
         this.closeModal();
         this.render();
+        
+        if (content) {
+            if (isNewContent) {
+                this.showNotification(`内容"${content.title}"创建成功`);
+            } else {
+                const ownerMatch = !this.currentFilter.owner || content.owner === this.currentFilter.owner;
+                const statusMatch = !this.currentFilter.status || content.status === this.currentFilter.status;
+                const isVisibleInFilter = ownerMatch && statusMatch;
+                
+                if (isVisibleInFilter) {
+                    this.showNotification(`内容"${content.title}"更新成功`);
+                } else {
+                    this.showNotification(`内容"${content.title}"已更新，由于筛选条件限制，该内容已从当前视图中移除`);
+                }
+            }
+        }
     }
     
     handleStatusChange(id, newStatus) {
         const content = this.updateStatus(id, newStatus);
-        if (content) {
-            this.render();
-            
-            const detailContent = document.getElementById('detail-content');
-            const statusButtonsContainer = document.querySelector('.status-change-buttons');
-            
-            detailContent.innerHTML = this.renderDetail(content);
-            statusButtonsContainer.innerHTML = this.renderStatusButtons(content.status);
-            
-            statusButtonsContainer.querySelectorAll('.btn-status').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const status = btn.dataset.status;
-                    this.handleStatusChange(id, status);
-                });
-            });
+        if (!content) return;
+        
+        const ownerMatch = !this.currentFilter.owner || content.owner === this.currentFilter.owner;
+        const statusMatch = !this.currentFilter.status || content.status === this.currentFilter.status;
+        const isVisibleInFilter = ownerMatch && statusMatch;
+        
+        this.render();
+        
+        if (isVisibleInFilter) {
+            this.refreshDetailModal(content);
+        } else {
+            this.closeDetailModal();
+            this.showNotification(`内容状态已更新为"${newStatus}"，由于筛选条件限制，该内容已从当前视图中移除`);
         }
+    }
+    
+    refreshDetailModal(content) {
+        if (!this.currentDetailId || this.currentDetailId !== content.id) return;
+        
+        const detailContent = document.getElementById('detail-content');
+        const statusButtonsContainer = document.querySelector('.status-change-buttons');
+        
+        detailContent.innerHTML = this.renderDetail(content);
+        statusButtonsContainer.innerHTML = this.renderStatusButtons(content.status);
+        
+        statusButtonsContainer.querySelectorAll('.btn-status').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const status = btn.dataset.status;
+                this.handleStatusChange(content.id, status);
+            });
+        });
+    }
+    
+    showNotification(message) {
+        const existingNotification = document.querySelector('.notification');
+        if (existingNotification) {
+            existingNotification.remove();
+        }
+        
+        const notification = document.createElement('div');
+        notification.className = 'notification';
+        notification.innerHTML = `
+            <span class="notification-message">${this.escapeHtml(message)}</span>
+            <button class="notification-close">&times;</button>
+        `;
+        
+        document.body.appendChild(notification);
+        
+        const closeBtn = notification.querySelector('.notification-close');
+        closeBtn.addEventListener('click', () => {
+            notification.remove();
+        });
+        
+        setTimeout(() => {
+            notification.remove();
+        }, 5000);
     }
 }
 
