@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>内容排期与素材流转工具</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <h1>内容排期与素材流转工具</h1>
+            <button id="new-content-btn" class="btn btn-primary">新建内容</button>
+        </header>
+
+        <main class="main-content">
+            <!-- 筛选区域 -->
+            <section class="filter-section">
+                <div class="filter-group">
+                    <label for="filter-owner">负责人：</label>
+                    <select id="filter-owner" class="filter-select">
+                        <option value="">全部</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="filter-status">状态：</label>
+                    <select id="filter-status" class="filter-select">
+                        <option value="">全部</option>
+                        <option value="待整理">待整理</option>
+                        <option value="待撰写">待撰写</option>
+                        <option value="待审核">待审核</option>
+                        <option value="已发布">已发布</option>
+                    </select>
+                </div>
+            </section>
+
+            <!-- 内容列表区域 -->
+            <section class="content-list-section">
+                <div id="content-list" class="content-list">
+                    <!-- 内容卡片将在这里动态渲染 -->
+                </div>
+                <div id="empty-state" class="empty-state hidden">
+                    <p>暂无内容，点击上方"新建内容"按钮创建第一个内容项目</p>
+                </div>
+            </section>
+        </main>
+
+        <!-- 新建/编辑内容弹窗 -->
+        <div id="content-modal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 id="modal-title">新建内容</h2>
+                    <button id="close-modal-btn" class="close-btn">&times;</button>
+                </div>
+                <form id="content-form" class="content-form">
+                    <input type="hidden" id="content-id">
+                    
+                    <div class="form-group">
+                        <label for="content-title">标题：</label>
+                        <input type="text" id="content-title" name="title" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="content-owner">负责人：</label>
+                        <input type="text" id="content-owner" name="owner" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="content-description">描述：</label>
+                        <textarea id="content-description" name="description" rows="4"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="content-status">状态：</label>
+                        <select id="content-status" name="status">
+                            <option value="待整理">待整理</option>
+                            <option value="待撰写">待撰写</option>
+                            <option value="待审核">待审核</option>
+                            <option value="已发布">已发布</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" id="cancel-btn" class="btn btn-secondary">取消</button>
+                        <button type="submit" class="btn btn-primary">保存</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- 详情页面弹窗 -->
+        <div id="detail-modal" class="modal hidden">
+            <div class="modal-content modal-detail">
+                <div class="modal-header">
+                    <h2>内容详情</h2>
+                    <button id="close-detail-btn" class="close-btn">&times;</button>
+                </div>
+                <div id="detail-content" class="detail-content">
+                    <!-- 详情内容将在这里动态渲染 -->
+                </div>
+                <div class="detail-actions">
+                    <button id="edit-detail-btn" class="btn btn-secondary">编辑</button>
+                    <div class="status-change-buttons">
+                        <!-- 状态切换按钮将在这里动态渲染 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
